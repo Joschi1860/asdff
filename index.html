@@ -1,0 +1,82 @@
+<!DOCTYPE html>
+<html lang="de">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>GTA Apartment Map - Image</title>
+  <link rel="stylesheet" href="https://unpkg.com/leaflet@1.9.4/dist/leaflet.css" />
+  <style>
+    body { margin: 0; }
+    #map { width: 100vw; height: 100vh; }
+    .filter-panel {
+      position: absolute;
+      top: 10px;
+      left: 10px;
+      background: rgba(255,255,255,0.9);
+      padding: 10px;
+      border-radius: 5px;
+      z-index: 1;
+    }
+    .filter-panel button { margin: 2px; cursor: pointer; }
+  </style>
+</head>
+<body>
+
+<div class="filter-panel">
+  <button onclick="filterMarkers('all')">Alle</button>
+  <button onclick="filterMarkers('luxury')">Luxus</button>
+  <button onclick="filterMarkers('medium')">Mittelklasse</button>
+  <button onclick="filterMarkers('cheap')">Günstig</button>
+</div>
+
+<div id="map"></div>
+
+<script src="https://unpkg.com/leaflet@1.9.4/dist/leaflet.js"></script>
+<script>
+  // 1. Map initialisieren mit Bild
+  const w = 1920;  // Bildbreite
+  const h = 1080;  // Bildhöhe
+  const map = L.map('map', {
+    crs: L.CRS.Simple, // Pixel-Koordinaten
+    minZoom: -1,
+    maxZoom: 2
+  });
+
+  const bounds = [[0,0], [h, w]]; // Pixelbounds
+  const image = L.imageOverlay('https://i.imgur.com/4N4uJ2X.jpg', bounds).addTo(map);
+  map.fitBounds(bounds);
+
+  // 2. Apartment-Daten mit Pixelkoordinaten
+  const apartments = [
+    { name: "Apartment 1", coords: [500, 600], price: "$200,000", type: "cheap" },
+    { name: "Apartment 2", coords: [1200, 400], price: "$300,000", type: "medium" },
+    { name: "Apartment 3", coords: [900, 800], price: "$1,200,000", type: "luxury" }
+  ];
+
+  // 3. Marker erstellen
+  const markers = [];
+  apartments.forEach(ap => {
+    const color = ap.type === 'luxury' ? 'gold' : ap.type === 'medium' ? 'blue' : 'red';
+    const marker = L.circleMarker(ap.coords, {
+      color: color,
+      radius: 8,
+      fillOpacity: 0.8
+    }).addTo(map).bindPopup(`<strong>${ap.name}</strong><br>Preis: ${ap.price}`);
+
+    markers.push({ marker, type: ap.type });
+  });
+
+  // 4. Filter-Funktion
+  function filterMarkers(type) {
+    markers.forEach(obj => {
+      if(type === 'all' || obj.type === type) {
+        obj.marker.addTo(map);
+      } else {
+        map.removeLayer(obj.marker);
+      }
+    });
+  }
+</script>
+
+</body>
+</html>
